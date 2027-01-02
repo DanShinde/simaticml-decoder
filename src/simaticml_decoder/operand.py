@@ -11,6 +11,7 @@ them) and is a self-contained pile of display conventions. Conventions applied
     direct I/O access          -> '"Start":P', "%IW256:P"
     multi-component symbol     -> dotted path "System.CLK100ms"
     array AccessModifier       -> "name[<index>]"
+    Reference AccessModifier   -> "name^" (ReferenceToArray: "name^[<index>]")
     LiteralConstant            -> the value verbatim ("0", "TRUE", "T#3s")
     LocalConstant / GlobalConstant -> "#MAX" / '"PI"' (by name)
 
@@ -136,6 +137,9 @@ def _render_name(name: str, *, quote: bool = False) -> str:
 
 def _render_component(comp: model.Component, quote: bool = False) -> str:
     text = _render_name(comp.name, quote=quote)
+    # Dereferenced REF_TO access: "#ref^", "#ref^[2]".
+    if comp.access_modifier in ("Reference", "ReferenceToArray"):
+        text += "^"
     # Array subscripts: one or more Access children rendered recursively.
     if comp.access_modifier in ("Array", "ReferenceToArray") and comp.indices:
         subs = ", ".join(render(idx) for idx in comp.indices)

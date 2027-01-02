@@ -60,6 +60,30 @@ def test_array_index():
     assert operand.render(acc) == "#buf[5]"
 
 
+def test_reference_dereference():
+    acc = _access(
+        "LocalVariable",
+        model.Symbol(
+            [
+                model.Component(name="refMotor", access_modifier="Reference"),
+                model.Component(name="speed"),
+            ]
+        ),
+    )
+    assert operand.render(acc) == "#refMotor^.speed"
+
+
+def test_reference_to_array_index():
+    idx = _access("LiteralConstant", model.Constant(value="2"), uid="2")
+    acc = _access(
+        "LocalVariable",
+        model.Symbol(
+            [model.Component(name="refBuf", access_modifier="ReferenceToArray", indices=[idx])]
+        ),
+    )
+    assert operand.render(acc) == "#refBuf^[2]"
+
+
 def test_address_word():
     acc = _access("Address", model.Address(area="Memory", type="word", bit_offset=800))
     assert operand.render(acc) == "%MW100"
